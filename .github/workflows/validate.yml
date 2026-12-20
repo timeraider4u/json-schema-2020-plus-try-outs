@@ -1,0 +1,19 @@
+name: Validate JSON schema
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Unit tests (valid files pass, invalid files fail for the expected reason)
+        run: python -m unittest -v
+      - name: Validate all valid examples via CLI (must exit 0)
+        run: python validate.py examples/valid/*.json

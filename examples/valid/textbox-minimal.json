@@ -1,0 +1,5 @@
+{
+  "children": [
+    { "type": "textbox", "name": "txtNotes", "visible": false }
+  ]
+}
