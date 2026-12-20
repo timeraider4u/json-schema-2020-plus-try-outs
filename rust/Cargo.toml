@@ -1,0 +1,12 @@
+[package]
+name = "ui-schema-check"
+version = "0.1.0"
+edition = "2024"
+description = "JSON Schema 2020-12 component inheritance demo, validated with the Rust jsonschema crate"
+license = "MIT"
+publish = false
+
+[dependencies]
+# No default features: the schema is self-contained, so no HTTP/file $ref resolution is needed.
+jsonschema = { version = "0.66", default-features = false }
+serde_json = "1"
