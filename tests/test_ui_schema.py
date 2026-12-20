@@ -16,23 +16,18 @@ SCHEMA = json.loads((ROOT / "schema" / "ui.schema.json").read_text(encoding="utf
 VALID_DIR = ROOT / "examples" / "valid"
 INVALID_DIR = ROOT / "examples" / "invalid"
 
-# For every invalid example: the (JSON path, failing keyword) that MUST be reported.
-# This ensures each file fails for the intended reason, not for some accidental one.
+# Expected errors for every invalid example, shared with the ajv suite (tests/ui-schema.ajv.test.mjs):
+# {file: [{"instancePath": <JSON Pointer>, "keyword": <failing keyword>}, ...]}
 EXPECTED_ERRORS: dict[str, set[tuple[str, str]]] = {
-    "label-missing-text.json":         {("$.children[0]", "required")},
-    "label-text-wrong-type.json":      {("$.children[0].text", "type")},
-    "label-with-button-property.json": {("$.children[0]", "unevaluatedProperties")},
-    "button-missing-caption.json":     {("$.children[0]", "required")},
-    "component-missing-name.json":     {("$.children[0]", "required")},
-    "component-missing-visible.json":  {("$.children[0]", "required")},
-    "component-missing-type.json":     {("$.children[0]", "required")},
-    "component-unknown-type.json":     {("$.children[0].type", "enum")},
-    "visible-not-boolean.json":        {("$.children[0].visible", "type")},
-    "textbox-maxlength-zero.json":     {("$.children[0].maxLength", "minimum")},
-    "invalid-in-second-child.json":    {("$.children[1]", "required")},
-    "children-not-array.json":         {("$.children", "type")},
-    "container-unknown-property.json": {("$", "additionalProperties")},
+    name: {(e["instancePath"], e["keyword"]) for e in errors}
+    for name, errors in json.loads((ROOT / "examples" / "expected-errors.json").read_text(encoding="utf-8")).items()
+    if not name.startswith("$")
 }
+
+
+def json_pointer(path) -> str:
+    """jsonschema's error.path (deque of keys) -> RFC 6901 JSON Pointer, as used by ajv."""
+    return "".join("/" + str(p).replace("~", "~0").replace("/", "~1") for p in path)
 
 
 def load(path: Path):
@@ -40,7 +35,7 @@ def load(path: Path):
 
 
 def error_keys(validator: Draft202012Validator, instance) -> set[tuple[str, str]]:
-    return {(e.json_path, e.validator) for e in validator.iter_errors(instance)}
+    return {(json_pointer(e.path), e.validator) for e in validator.iter_errors(instance)}
 
 
 class SchemaIsValid2020_12(unittest.TestCase):
@@ -66,7 +61,7 @@ class ExampleFiles(unittest.TestCase):
 
     def test_every_invalid_example_has_an_expectation(self):
         on_disk = {p.name for p in INVALID_DIR.glob("*.json")}
-        self.assertEqual(on_disk, set(EXPECTED_ERRORS), "keep EXPECTED_ERRORS in sync with examples/invalid/")
+        self.assertEqual(on_disk, set(EXPECTED_ERRORS), "keep examples/expected-errors.json in sync with examples/invalid/")
 
     def test_invalid_examples_fail_for_the_expected_reason(self):
         for name, expected in sorted(EXPECTED_ERRORS.items()):

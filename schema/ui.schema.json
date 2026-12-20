@@ -33,6 +33,7 @@
     "label": {
       "$comment": "Sub-component: inherits everything from 'component' via $ref, narrows 'type' and adds the mandatory 'text'.",
       "$ref": "#/$defs/component",
+      "type": "object",
       "properties": {
         "type": { "const": "label" },
         "text": { "type": "string" }
@@ -43,6 +44,7 @@
 
     "button": {
       "$ref": "#/$defs/component",
+      "type": "object",
       "properties": {
         "type":    { "const": "button" },
         "caption": { "type": "string", "minLength": 1 },
@@ -54,6 +56,7 @@
 
     "textbox": {
       "$ref": "#/$defs/component",
+      "type": "object",
       "properties": {
         "type":      { "const": "textbox" },
         "value":     { "type": "string" },
@@ -65,17 +68,18 @@
     "anyComponent": {
       "$comment": "Polymorphic dispatch on the discriminator 'type'. The base is checked first (clear errors for missing/unknown type), then exactly the matching sub-schema is applied. if/then is used instead of oneOf because it yields precise error messages.",
       "$ref": "#/$defs/component",
+      "type": "object",
       "allOf": [
         {
-          "if":   { "properties": { "type": { "const": "label" } }, "required": ["type"] },
+          "if":   { "type": "object", "properties": { "type": { "const": "label" } }, "required": ["type"] },
           "then": { "$ref": "#/$defs/label" }
         },
         {
-          "if":   { "properties": { "type": { "const": "button" } }, "required": ["type"] },
+          "if":   { "type": "object", "properties": { "type": { "const": "button" } }, "required": ["type"] },
           "then": { "$ref": "#/$defs/button" }
         },
         {
-          "if":   { "properties": { "type": { "const": "textbox" } }, "required": ["type"] },
+          "if":   { "type": "object", "properties": { "type": { "const": "textbox" } }, "required": ["type"] },
           "then": { "$ref": "#/$defs/textbox" }
         }
       ]

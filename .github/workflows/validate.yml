@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  python-jsonschema:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,3 +17,17 @@ jobs:
         run: python -m unittest -v
       - name: Validate all valid examples via CLI (must exit 0)
         run: python validate.py examples/valid/*.json
+
+  node-ajv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (valid files pass, invalid files fail for the expected reason)
+        run: npm test
+      - name: Validate all valid examples via CLI (must exit 0)
+        run: node validate.mjs examples/valid/*.json
