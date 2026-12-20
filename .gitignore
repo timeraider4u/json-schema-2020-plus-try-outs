@@ -160,3 +160,6 @@ vite.config.ts.timestamp-*
 __pycache__/
 *.py[cod]
 .venv/
+
+# Rust
+/rust/target/

@@ -31,3 +31,19 @@ jobs:
         run: npm test
       - name: Validate all valid examples via CLI (must exit 0)
         run: node validate.mjs examples/valid/*.json
+
+  rust-jsonschema:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Unit tests (valid files pass, invalid files fail for the expected reason)
+        run: cargo test --locked
+      - name: Validate all valid examples via CLI (must exit 0)
+        run: cargo run --locked -q -- ../examples/valid/*.json
