@@ -1,0 +1,76 @@
+json-schema-2020-plus-try-outs
+Copyright (c) 2026 Harald Weiner
+
+This repository is licensed under the MIT License (see LICENSE), EXCEPT
+for the files listed below, which are adapted from Stack Overflow posts
+and are licensed under the Creative Commons Attribution-ShareAlike 4.0
+International License (CC BY-SA 4.0, see LICENSE-CC-BY-SA-4.0.txt or
+https://creativecommons.org/licenses/by-sa/4.0/).
+
+
+Files under CC BY-SA 4.0
+------------------------
+
+  schema/address.schema-v1.json ... schema/address.schema-v6.json
+  schema/address.schema-suggested.json
+  examples/address/**  (all example instances and expected-errors.json files)
+
+
+Original works (Stack Overflow, question 22689900
+"JSON schema: allOf with additionalProperties")
+------------------------------------------------------------------------
+
+Stack Overflow licenses each post under the CC BY-SA version in force
+when it was last edited: 3.0 for revisions before 2018-05-02, 4.0 after.
+
+  Question 22689900 by lm. (https://stackoverflow.com/users/291253/lm)
+    https://stackoverflow.com/q/22689900                  CC BY-SA 3.0
+    -> the address schema, the asker's additionalProperties attempt and
+       the example instance: address.schema-v1, -v2, -v3, -suggested,
+       examples/address/**
+
+  Answer 22693428 by cloudfeet (https://stackoverflow.com/users/472388/cloudfeet)
+    https://stackoverflow.com/a/22693428                  CC BY-SA 3.0
+    -> stubs approach: address.schema-v4
+
+  Answer 23001194 by fge (https://stackoverflow.com/users/1093528/fge)
+    https://stackoverflow.com/a/23001194                  CC BY-SA 4.0
+    -> unevaluatedProperties next to allOf: address.schema-v6
+
+  Answer 24365393 by Yves M. (https://stackoverflow.com/users/1480391/yves-m)
+    https://stackoverflow.com/a/24365393                  CC BY-SA 3.0
+    -> close each address separately: address.schema-v5;
+       warning against closing the definition: address.schema-v3
+
+  Answer 38719753 by Ted Epstein (https://stackoverflow.com/users/776186/ted-epstein)
+    https://stackoverflow.com/a/38719753                  CC BY-SA 3.0
+    -> simplified stubs approach: address.schema-v4
+
+  Answer 72727053 by myol (https://stackoverflow.com/users/817379/myol)
+    https://stackoverflow.com/a/72727053                  CC BY-SA 4.0
+    -> unevaluatedProperties next to allOf: address.schema-v6
+
+CC BY-SA 3.0 allows adaptations to be licensed under a later version
+with the same license elements (section 4(b)), so all adaptations here
+are licensed under CC BY-SA 4.0.
+
+
+Changes made
+------------
+
+  - Translated from draft-04 / 2019-09 to JSON Schema 2020-12
+    ("definitions" -> "$defs", "$schema" updated).
+  - Added "type": "object" wherever "properties"/"required" are used
+    (required by ajv's strict mode; does not change what is valid).
+  - Added "$id", "title", "description" and "$comment" annotations.
+  - Answer 24365393: fixed the missing commas.
+  - Split into one schema file per post/variant, each with valid and
+    invalid example instances and their expected validation errors.
+  - The example instances are variations of the question's instance
+    (unknown properties, missing or mistyped fields).
+  - address.schema-suggested.json restructures the question's schema
+    ($ref with sibling keywords instead of allOf, named billing and
+    shipping address types, closed with unevaluatedProperties).
+
+The original posts are provided as-is, without warranties. The authors
+of the original posts do not endorse this repository.
