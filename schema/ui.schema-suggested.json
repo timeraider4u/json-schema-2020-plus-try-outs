@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/ui.schema-suggested.json",
+  "title": "UI container (suggested)",
+  "description": "Suggested JSON Schema 2020-12 schema for component 'inheritance': a container holding an array of components. The base 'component' stays open; every sub-component extends it via $ref with sibling keywords and closes itself with unevaluatedProperties: false. 'anyComponent' dispatches on the discriminator 'type' with if/then for precise errors. Validates exactly like ui.schema-v3.json; this version documents every definition with title/description annotations.",
+  "$ref": "#/$defs/container",
+
+  "$defs": {
+    "container": {
+      "title": "Container",
+      "description": "Root object: holds the components in 'children'.",
+      "type": "object",
+      "required": ["children"],
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/anyComponent" }
+        }
+      },
+      "$comment": "No inheritance here, so the classic additionalProperties is sufficient.",
+      "additionalProperties": false
+    },
+
+    "component": {
+      "title": "Component (base)",
+      "description": "Fields every component has. Lists every concrete 'type', so an unknown type is reported precisely (enum).",
+      "$comment": "Abstract base 'class'. Deliberately OPEN (no unevaluatedProperties/additionalProperties) so that sub-components can add fields.",
+      "type": "object",
+      "required": ["type", "name", "visible"],
+      "properties": {
+        "type":    { "enum": ["button", "label", "textbox"] },
+        "name":    { "type": "string", "minLength": 1 },
+        "visible": { "type": "boolean" }
+      }
+    },
+
+    "label": {
+      "title": "Label",
+      "description": "A component with a mandatory text.",
+      "$comment": "Sub-component: inherits everything from 'component' via $ref, narrows 'type' and adds the mandatory 'text'.",
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "properties": {
+        "type": { "const": "label" },
+        "text": { "type": "string" }
+      },
+      "required": ["text"],
+      "unevaluatedProperties": false
+    },
+
+    "button": {
+      "title": "Button",
+      "description": "A component with a mandatory caption and an optional enabled flag.",
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "properties": {
+        "type":    { "const": "button" },
+        "caption": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean", "default": true }
+      },
+      "required": ["caption"],
+      "unevaluatedProperties": false
+    },
+
+    "textbox": {
+      "title": "Text box",
+      "description": "A component with an optional value and maxLength.",
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "properties": {
+        "type":      { "const": "textbox" },
+        "value":     { "type": "string" },
+        "maxLength": { "type": "integer", "minimum": 1 }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "anyComponent": {
+      "title": "Any component",
+      "description": "Exactly one concrete component, selected by 'type'.",
+      "$comment": "Polymorphic dispatch on the discriminator 'type'. The base is checked first (clear errors for missing/unknown type), then exactly the matching sub-schema is applied. if/then is used instead of oneOf because it yields precise error messages.",
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "allOf": [
+        {
+          "if":   { "type": "object", "properties": { "type": { "const": "label" } }, "required": ["type"] },
+          "then": { "$ref": "#/$defs/label" }
+        },
+        {
+          "if":   { "type": "object", "properties": { "type": { "const": "button" } }, "required": ["type"] },
+          "then": { "$ref": "#/$defs/button" }
+        },
+        {
+          "if":   { "type": "object", "properties": { "type": { "const": "textbox" } }, "required": ["type"] },
+          "then": { "$ref": "#/$defs/textbox" }
+        }
+      ]
+    }
+  }
+}

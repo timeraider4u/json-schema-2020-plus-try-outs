@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/address.schema-suggested.json",
+  "title": "Billing and shipping address (suggested)",
+  "description": "Suggested JSON Schema 2020-12 answer to Stack Overflow 22689900 'JSON schema: allOf with additionalProperties' (https://stackoverflow.com/questions/22689900). Same rule as the ui schema: the base 'address' stays open; every concrete address type extends it via $ref and closes itself with unevaluatedProperties: false.",
+  "type": "object",
+  "properties": {
+    "billing_address":  { "$ref": "#/$defs/billingAddress" },
+    "shipping_address": { "$ref": "#/$defs/shippingAddress" }
+  },
+  "$comment": "No inheritance at the root, so the classic additionalProperties is sufficient.",
+  "additionalProperties": false,
+
+  "$defs": {
+    "address": {
+      "title": "Address (base)",
+      "description": "Abstract base 'class'. Deliberately OPEN (no unevaluatedProperties/additionalProperties): a closed base could not be extended.",
+      "type": "object",
+      "properties": {
+        "street_address": { "type": "string" },
+        "city":           { "type": "string" },
+        "state":          { "type": "string" }
+      },
+      "required": ["street_address", "city", "state"]
+    },
+
+    "billingAddress": {
+      "title": "Billing address",
+      "description": "An address, nothing more: closed, so unknown properties (and 'type') are rejected.",
+      "$ref": "#/$defs/address",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+
+    "shippingAddress": {
+      "title": "Shipping address",
+      "description": "An address plus a mandatory 'type'. $ref with sibling keywords (2019-09+) replaces allOf; unevaluatedProperties: false sees the properties evaluated by the referenced base, so no inherited name has to be repeated.",
+      "$ref": "#/$defs/address",
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["residential", "business"] }
+      },
+      "required": ["type"],
+      "unevaluatedProperties": false
+    }
+  }
+}

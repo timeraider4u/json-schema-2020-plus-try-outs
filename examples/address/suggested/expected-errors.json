@@ -1,0 +1,12 @@
+{
+  "$comment": "For every file in invalid/: errors that MUST be reported under schema/address.schema-suggested.json, as JSON Pointer to the failing value + failing keyword. Shared by the Python (jsonschema), Node (ajv) and Rust (jsonschema crate) test suites.",
+  "billing-missing-state.json":              [{ "instancePath": "/billing_address", "keyword": "required" }],
+  "billing-unknown-property.json":           [{ "instancePath": "/billing_address", "keyword": "unevaluatedProperties" }],
+  "billing-with-type.json":                  [{ "instancePath": "/billing_address", "keyword": "unevaluatedProperties" }],
+  "root-unknown-property.json":              [{ "instancePath": "", "keyword": "additionalProperties" }],
+  "shipping-missing-city.json":              [{ "instancePath": "/shipping_address", "keyword": "required" }],
+  "shipping-missing-type.json":              [{ "instancePath": "/shipping_address", "keyword": "required" }],
+  "shipping-street-address-not-string.json": [{ "instancePath": "/shipping_address/street_address", "keyword": "type" }],
+  "shipping-type-not-in-enum.json":          [{ "instancePath": "/shipping_address/type", "keyword": "enum" }],
+  "shipping-unknown-property.json":          [{ "instancePath": "/shipping_address", "keyword": "unevaluatedProperties" }]
+}
