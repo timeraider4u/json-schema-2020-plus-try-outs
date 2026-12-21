@@ -76,6 +76,8 @@ The inheritance rules are pinned down by example files: base fields are inherite
 
 ## `address`: Stack Overflow, `allOf` with `additionalProperties`
 
+> The `address` schemas and examples are adapted from the Stack Overflow question and answers below and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT. See [NOTICE](NOTICE) for authors, licenses and changes.
+
 [Stack Overflow 22689900](https://stackoverflow.com/questions/22689900/json-schema-allof-with-additionalproperties) asks the same thing in its smallest form: `shipping_address` extends the `address` definition with a required `type` via `allOf`, and adding `additionalProperties: false` next to `allOf` then rejects **every** address, because `additionalProperties` only sees the `properties` next to it, not those inside `allOf`.
 
 Each schema from the question and its answers is its own suite, translated to 2020-12 (`definitions` → `$defs`). The six numbered suites share the same instance files (the question's instance, unknown properties, a missing `type`, and so on). What differs is which of them land in `valid/` and `invalid/`:
@@ -104,3 +106,9 @@ Unlike the original, every subschema that uses `properties`/`required` states `"
 - ajv's strict mode (`strictTypes`) demands an explicit `"type": "object"` wherever `required`/`properties` are used, even if the type already comes in via `$ref` or the schema is an `if` condition. The schema therefore states it explicitly; this does not change what is valid.
 - The validators report slightly different *extra* errors (ajv adds a summary `if` error; Python jsonschema and the Rust crate additionally report properties of a failed base as unevaluated). The expectations only list the root-cause errors, which all of them report identically.
 - Adding a new `ui` component type means touching the schema in three places: its `$def`, the `type` enum in the base, and a dispatch branch in `anyComponent`.
+
+## License
+
+The code, the `ui` schemas and their examples are licensed under the [MIT License](LICENSE).
+
+The `address` schemas (`schema/address.schema-*.json`) and examples (`examples/address/`) are adapted from [Stack Overflow 22689900](https://stackoverflow.com/questions/22689900) and its answers by lm., cloudfeet, fge, Yves M., Ted Epstein and myol. They are licensed under [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0.txt). [NOTICE](NOTICE) lists each original post, its license and the changes made.
