@@ -50,6 +50,23 @@ To add a case, drop a JSON file into `examples/valid/` or `examples/invalid/`. I
 
 GitHub Actions (`.github/workflows/validate.yml`) runs all three suites, as separate jobs, on every push and pull request.
 
+### Stack Overflow: `allOf` with `additionalProperties`
+
+[Stack Overflow 22689900](https://stackoverflow.com/questions/22689900/json-schema-allof-with-additionalproperties) asks the same thing in its smallest form: `shipping_address` extends the `address` definition with a required `type` via `allOf`, and adding `additionalProperties: false` next to `allOf` then rejects **every** address, because `additionalProperties` only sees the `properties` next to it, not those inside `allOf`.
+
+`stackoverflow/22689900-allof-additionalproperties.json` holds the question's and the answers' schemas (translated to 2020-12, `definitions` → `$defs`) as a data-driven suite in the format of the official [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite): groups of schema + cases, plus the errors each invalid case must report. It covers:
+
+| Schema variant | Result |
+|---|---|
+| The question's schema | valid, but unknown properties in `shipping_address` slip through |
+| The asker's attempt: `additionalProperties: false` next to `allOf` | even the question's valid instance is rejected |
+| `additionalProperties: false` inside the `address` definition | the extension can no longer add `type` |
+| Answers [23001194](https://stackoverflow.com/a/23001194) / [72727053](https://stackoverflow.com/a/72727053): `unevaluatedProperties: false` next to `allOf` (2019-09+) | works: properties evaluated inside `allOf` count |
+| Answers [22693428](https://stackoverflow.com/a/22693428) / [38719753](https://stackoverflow.com/a/38719753): move `type` up, repeat inherited names as `{}` stubs | works in draft-04, but every name is listed twice |
+| Answer [24365393](https://stackoverflow.com/a/24365393): close `billing_address` and `shipping_address` separately, each with stubs and its own `required` | works; the answer's missing commas are fixed |
+
+All three tools run it: `tests/test_so_allof_additional_properties.py`, `tests/so-allof-additional-properties.ajv.test.mjs` (with `strictTypes` off, since the question's `allOf` branch has no `"type": "object"`), and `rust/tests/so_allof_additional_properties.rs`. The usual `python3 -m unittest -v` / `npm test` / `cargo test` commands include it.
+
 ### Notes / limits
 
 - ajv's strict mode (`strictTypes`) demands an explicit `"type": "object"` wherever `required`/`properties` are used, even if the type already comes in via `$ref` or the schema is an `if` condition. The schema therefore states it explicitly; this does not change what is valid.

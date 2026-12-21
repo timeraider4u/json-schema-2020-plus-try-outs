@@ -1,0 +1,735 @@
+{
+  "$comment": "Stack Overflow 22689900 'JSON schema: allOf with additionalProperties' (https://stackoverflow.com/questions/22689900). Schemas are the question's and the answers', translated from draft-04/2019-09 to 2020-12 ('definitions' -> '$defs'). Answers are referenced by their Stack Overflow answer id. Format follows the official JSON-Schema-Test-Suite: groups of {description, schema, tests: [{description, data, valid, errors?}]}; 'errors' lists errors that MUST be reported (JSON Pointer + keyword), as in examples/expected-errors.json. Shared by the Python, ajv and Rust test suites.",
+  "groups": [
+    {
+      "description": "question: the schema as asked; extra properties slip through",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "street_address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "street_address",
+              "city",
+              "state"
+            ]
+          }
+        },
+        "type": "object",
+        "properties": {
+          "billing_address": {
+            "$ref": "#/$defs/address"
+          },
+          "shipping_address": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "residential",
+                      "business"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "tests": [
+        {
+          "description": "the question's instance is valid",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": true
+        },
+        {
+          "description": "an unknown property in shipping_address is accepted (the problem the question is about)",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business",
+              "something": "that doesn't belong"
+            }
+          },
+          "valid": true
+        },
+        {
+          "description": "shipping_address without 'type' is rejected",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "required"
+            }
+          ]
+        },
+        {
+          "description": "a 'type' outside the enum is rejected",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "government"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address/type",
+              "keyword": "enum"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "question: the asker's attempt, additionalProperties: false next to allOf, rejects everything",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "street_address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "street_address",
+              "city",
+              "state"
+            ]
+          }
+        },
+        "type": "object",
+        "properties": {
+          "billing_address": {
+            "$ref": "#/$defs/address"
+          },
+          "shipping_address": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "residential",
+                      "business"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "tests": [
+        {
+          "description": "the question's instance is rejected: additionalProperties only sees sibling 'properties' (none here), so all of city, state, street_address, type are 'unwanted'",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "additionalProperties"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "anti-pattern: additionalProperties: false inside the address definition (answer 24365393 warns against it)",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "street_address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "street_address",
+              "city",
+              "state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "type": "object",
+        "properties": {
+          "billing_address": {
+            "$ref": "#/$defs/address"
+          },
+          "shipping_address": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "residential",
+                      "business"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "tests": [
+        {
+          "description": "a billing_address without extensions is valid",
+          "data": {
+            "billing_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC"
+            }
+          },
+          "valid": true
+        },
+        {
+          "description": "the question's instance is rejected: the extension can no longer add 'type'",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "additionalProperties"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "answer 23001194 / 72727053 (2019-09+): unevaluatedProperties: false next to allOf",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "street_address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "street_address",
+              "city",
+              "state"
+            ]
+          }
+        },
+        "type": "object",
+        "properties": {
+          "billing_address": {
+            "$ref": "#/$defs/address"
+          },
+          "shipping_address": {
+            "unevaluatedProperties": false,
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "residential",
+                      "business"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "tests": [
+        {
+          "description": "the question's instance is valid",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": true
+        },
+        {
+          "description": "an unknown property in shipping_address is rejected",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business",
+              "something": "that doesn't belong"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "unevaluatedProperties"
+            }
+          ]
+        },
+        {
+          "description": "'type' is still required",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "required"
+            }
+          ]
+        },
+        {
+          "description": "the base's required properties still apply",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "required"
+            }
+          ]
+        },
+        {
+          "description": "the base's property types still apply",
+          "data": {
+            "shipping_address": {
+              "street_address": 1600,
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address/street_address",
+              "keyword": "type"
+            }
+          ]
+        },
+        {
+          "description": "a 'type' outside the enum is rejected",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "government"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address/type",
+              "keyword": "enum"
+            }
+          ]
+        },
+        {
+          "description": "billing_address stays open: only shipping_address was closed",
+          "data": {
+            "billing_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "something": "that doesn't belong"
+            }
+          },
+          "valid": true
+        }
+      ]
+    },
+    {
+      "description": "answer 38719753 (simplified form of answer 22693428): move 'type' up and repeat the inherited names as {} stubs",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "street_address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "street_address",
+              "city",
+              "state"
+            ]
+          }
+        },
+        "type": "object",
+        "properties": {
+          "billing_address": {
+            "$ref": "#/$defs/address"
+          },
+          "shipping_address": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              }
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "residential",
+                  "business"
+                ]
+              },
+              "street_address": {},
+              "city": {},
+              "state": {}
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "tests": [
+        {
+          "description": "the question's instance is valid",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": true
+        },
+        {
+          "description": "an unknown property in shipping_address is rejected",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business",
+              "something": "that doesn't belong"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "additionalProperties"
+            }
+          ]
+        },
+        {
+          "description": "'type' is still required",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "required"
+            }
+          ]
+        },
+        {
+          "description": "the stubs accept anything, but allOf still enforces the base's types",
+          "data": {
+            "shipping_address": {
+              "street_address": 1600,
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address/street_address",
+              "keyword": "type"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "answer 24365393: close billing_address and shipping_address separately, with stubs and their own 'required' (missing commas in the answer fixed)",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "address": {
+            "type": "object",
+            "properties": {
+              "street_address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "properties": {
+          "billing_address": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              }
+            ],
+            "properties": {
+              "street_address": {},
+              "city": {},
+              "state": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "street_address",
+              "city",
+              "state"
+            ]
+          },
+          "shipping_address": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/address"
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "residential",
+                      "business"
+                    ]
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "street_address": {},
+              "city": {},
+              "state": {},
+              "type": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "street_address",
+              "city",
+              "state",
+              "type"
+            ]
+          }
+        }
+      },
+      "tests": [
+        {
+          "description": "billing and shipping address are valid",
+          "data": {
+            "billing_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC"
+            },
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": true
+        },
+        {
+          "description": "an unknown property in billing_address is rejected",
+          "data": {
+            "billing_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "something": "that doesn't belong"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/billing_address",
+              "keyword": "additionalProperties"
+            }
+          ]
+        },
+        {
+          "description": "an unknown property in shipping_address is rejected",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business",
+              "something": "that doesn't belong"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "additionalProperties"
+            }
+          ]
+        },
+        {
+          "description": "'type' is not allowed in billing_address",
+          "data": {
+            "billing_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC",
+              "type": "business"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/billing_address",
+              "keyword": "additionalProperties"
+            }
+          ]
+        },
+        {
+          "description": "'type' is required in shipping_address",
+          "data": {
+            "shipping_address": {
+              "street_address": "1600 Pennsylvania Avenue NW",
+              "city": "Washington",
+              "state": "DC"
+            }
+          },
+          "valid": false,
+          "errors": [
+            {
+              "instancePath": "/shipping_address",
+              "keyword": "required"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
