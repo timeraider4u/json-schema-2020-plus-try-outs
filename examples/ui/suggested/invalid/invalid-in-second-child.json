@@ -1,0 +1,6 @@
+{
+  "children": [
+    { "type": "label",  "name": "lblOk",  "visible": true, "text": "fine" },
+    { "type": "label",  "name": "lblBad", "visible": true }
+  ]
+}

@@ -5,8 +5,12 @@ Each try-out is a **test suite**: a schema plus valid and invalid example files.
 
 | Suite | Schema | Examples |
 |---|---|---|
+| **`ui/suggested`** | **`schema/ui.schema-suggested.json`** | `examples/ui/suggested/` |
 | `ui/v1` … `ui/v3` | `schema/ui.schema-v1.json` … `-v3.json` | `examples/ui/v1/` … `v3/` |
+| **`address/suggested`** | **`schema/address.schema-suggested.json`** | `examples/address/suggested/` |
 | `address/v1` … `address/v6` | `schema/address.schema-v1.json` … `-v6.json` | `examples/address/v1/` … `v6/` |
+
+**Looking for the schema to use?** Take the `suggested` one of each domain: it is the recommended JSON Schema 2020-12 solution, and its `valid/` and `invalid/` examples show what it accepts and rejects. The numbered variants document the road there (the questions' schemas, failed attempts and older answers).
 
 A suite folder holds `valid/` (files that must pass), `invalid/` (files that must fail) and `expected-errors.json` (why each invalid file must fail: JSON Pointer + keyword).
 
@@ -19,9 +23,9 @@ Every suite (schema, examples and expected errors) is checked by **three indepen
 | Requirements | Python ≥ 3.9, `pip install -r requirements.txt` | Node.js ≥ 20, `npm ci` | Rust ≥ 1.85 (edition 2024), run from `rust/` |
 | Automated tests (all suites) | `python3 -m unittest -v` | `npm test` | `cargo test` |
 | Validate the examples of all suites | `python3 validate.py` | `npm run validate` | `cargo run` |
-| Validate your own file | `python3 validate.py --schema ui/v3 my-ui.json` | `node validate.mjs --schema ui/v3 my-ui.json` | `cargo run -- --schema ui/v3 my-ui.json` |
+| Validate your own file | `python3 validate.py --schema ui/suggested my-ui.json` | `node validate.mjs --schema ui/suggested my-ui.json` | `cargo run -- --schema ui/suggested my-ui.json` |
 
-`--schema` takes a suite id such as `ui/v3` or `address/v6`. The command-line validators exit with code 1 if any file is invalid. Without arguments that is expected, since every suite has invalid examples.
+`--schema` takes a suite id such as `ui/suggested` or `address/v6`. The command-line validators exit with code 1 if any file is invalid. Without arguments that is expected, since every suite has invalid examples.
 
 There is no suite-specific test code. For **every suite**, the generic tests (`tests/test_suites.py`, `tests/suites.ajv.test.mjs`, `rust/tests/suites.rs`) check that:
 - the schema is a valid 2020-12 schema (metaschema check; ajv also compiles it in strict mode, Rust compiles it with the 2020-12 dialect),
@@ -34,9 +38,9 @@ The shared test helpers are in `tests/common.py`, `tests/ajv-common.mjs` and `ru
 
 GitHub Actions (`.github/workflows/validate.yml`) runs all three tools, as separate jobs, on every push and pull request.
 
-## `ui/v1`–`v3`: component "inheritance" with JSON Schema 2020-12
+## `ui`: component "inheritance" with JSON Schema 2020-12
 
-`schema/ui.schema-v3.json` (recommended) describes a **container** whose `children` array holds **components**:
+`schema/ui.schema-suggested.json` (recommended) describes a **container** whose `children` array holds **components**:
 
 | "Class"       | Inherits from | Own rules                                                   |
 |---------------|---------------|-------------------------------------------------------------|
@@ -65,15 +69,16 @@ Two variants act as negative controls, showing that `unevaluatedProperties` is w
 |---|---|---|
 | `ui/v1` | nothing | fields of a sibling type slip through (`caption` on a label, `text` on a button) |
 | `ui/v2` | `additionalProperties: false` (the draft-07 way) | it only sees the sub-component's own `properties`, so the inherited `name`/`visible` are rejected: every component is invalid, only the empty container passes |
-| `ui/v3` | `unevaluatedProperties: false` | **recommended**: inherited fields allowed, unknown fields rejected |
+| `ui/v3` | `unevaluatedProperties: false` | inherited fields allowed, unknown fields rejected |
+| **`ui/suggested`** | `unevaluatedProperties: false` | **recommended**: validates exactly like v3 (same examples, same expected errors), and every definition is documented with `title`/`description` |
 
 The inheritance rules are pinned down by example files: base fields are inherited and mandatory (`label-missing-name`, `label-missing-visible`), sub-component fields do not leak between siblings (`label-with-button-property`, `button-with-label-property`), and a label that only satisfies the base is rejected (`label-missing-text`).
 
-## `address/v1`–`v6`: Stack Overflow, `allOf` with `additionalProperties`
+## `address`: Stack Overflow, `allOf` with `additionalProperties`
 
 [Stack Overflow 22689900](https://stackoverflow.com/questions/22689900/json-schema-allof-with-additionalproperties) asks the same thing in its smallest form: `shipping_address` extends the `address` definition with a required `type` via `allOf`, and adding `additionalProperties: false` next to `allOf` then rejects **every** address, because `additionalProperties` only sees the `properties` next to it, not those inside `allOf`.
 
-Each schema from the question and its answers is its own suite, translated to 2020-12 (`definitions` → `$defs`). All six share the same instance files (the question's instance, unknown properties, a missing `type`, and so on). What differs is which of them land in `valid/` and `invalid/`:
+Each schema from the question and its answers is its own suite, translated to 2020-12 (`definitions` → `$defs`). The six numbered suites share the same instance files (the question's instance, unknown properties, a missing `type`, and so on). What differs is which of them land in `valid/` and `invalid/`:
 
 | Suite | Schema variant | Result |
 |---|---|---|
@@ -82,7 +87,15 @@ Each schema from the question and its answers is its own suite, translated to 20
 | `address/v3` | `additionalProperties: false` inside the `address` definition | `billing_address` is closed, but `shipping_address` can no longer add `type` |
 | `address/v4` | Answers [22693428](https://stackoverflow.com/a/22693428) / [38719753](https://stackoverflow.com/a/38719753): move `type` up, repeat inherited names as `{}` stubs | works in draft-04, but every name is listed twice |
 | `address/v5` | Answer [24365393](https://stackoverflow.com/a/24365393): close `billing_address` and `shipping_address` separately, each with stubs and its own `required` | works, and closes `billing_address` too; the answer's missing commas are fixed |
-| `address/v6` | Answers [23001194](https://stackoverflow.com/a/23001194) / [72727053](https://stackoverflow.com/a/72727053): `unevaluatedProperties: false` next to `allOf` (2019-09+) | **recommended**: properties evaluated inside `allOf` count, no name is repeated |
+| `address/v6` | Answers [23001194](https://stackoverflow.com/a/23001194) / [72727053](https://stackoverflow.com/a/72727053): `unevaluatedProperties: false` next to `allOf` (2019-09+) | works: properties evaluated inside `allOf` count, no name is repeated |
+| **`address/suggested`** | v6, written the 2020-12 way, with the same rule as `ui`: open base, closed concrete types | **recommended**, see below |
+
+`schema/address.schema-suggested.json` goes one step beyond v6:
+- `billingAddress` and `shippingAddress` are named types in `$defs`. Each one `$ref`s the open `address` base and adds its own keywords next to the `$ref` (2019-09+). The `allOf` wrapper is no longer needed.
+- Both are closed with `unevaluatedProperties: false`. So `billing_address` rejects unknown properties and `type` too, which v6 accepts.
+- The root object is closed with `additionalProperties: false`. Nothing is inherited there, so the classic keyword is enough. An unknown top-level property such as `phone` is rejected.
+
+Its examples are those of v6, plus `root-unknown-property.json`. `billing-unknown-property.json` and `billing-with-type.json` move to `invalid/`.
 
 Unlike the original, every subschema that uses `properties`/`required` states `"type": "object"`, as ajv's strict mode requires (see below); this does not change what is valid. The address suites need no test code of their own: the generic tests run them.
 

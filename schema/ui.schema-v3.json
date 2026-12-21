@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.com/schemas/ui.schema-v3.json",
-  "title": "UI container, v3: sub-components closed with unevaluatedProperties (recommended)",
+  "title": "UI container, v3: sub-components closed with unevaluatedProperties",
   "description": "A container holding an array of components. Demonstrates 'inheritance' (base component + specialised sub-components) with JSON Schema 2020-12. Sub-components are closed with unevaluatedProperties: false, which sees the properties evaluated by the referenced base, so inherited name/visible are allowed while unknown fields are rejected.",
   "$ref": "#/$defs/container",
 

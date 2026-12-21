@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.com/schemas/address.schema-v6.json",
-  "title": "Stack Overflow 22689900, v6: answers 23001194 / 72727053: unevaluatedProperties next to allOf (recommended)",
+  "title": "Stack Overflow 22689900, v6: answers 23001194 / 72727053: unevaluatedProperties next to allOf",
   "description": "Answers 23001194 / 72727053 (2019-09+): unevaluatedProperties: false next to allOf. It sees the properties evaluated inside allOf, so shipping_address is closed without repeating any name; billing_address stays open. https://stackoverflow.com/questions/22689900. Unlike the original, every subschema with 'properties'/'required' states \"type\": \"object\", as ajv's strict mode requires; this does not change what is valid.",
   "type": "object",
   "properties": {

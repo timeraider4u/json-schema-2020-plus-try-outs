@@ -1,0 +1,5 @@
+{
+  "children": [
+    { "type": "button", "name": "btnOk", "visible": true }
+  ]
+}
