@@ -15,8 +15,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Unit tests (valid files pass, invalid files fail for the expected reason)
         run: python -m unittest -v
-      - name: Validate all valid examples via CLI (must exit 0)
-        run: python validate.py examples/valid/*.json
+      - name: Validate the valid examples of every suite via CLI (must exit 0)
+        run: |
+          for dir in $(find examples -type d -name valid | sort); do
+            suite=${dir#examples/}; suite=${suite%/valid}
+            python validate.py --schema "$suite" "$dir"/*.json
+          done
 
   node-ajv:
     runs-on: ubuntu-latest
@@ -29,8 +33,12 @@ jobs:
       - run: npm ci
       - name: Unit tests (valid files pass, invalid files fail for the expected reason)
         run: npm test
-      - name: Validate all valid examples via CLI (must exit 0)
-        run: node validate.mjs examples/valid/*.json
+      - name: Validate the valid examples of every suite via CLI (must exit 0)
+        run: |
+          for dir in $(find examples -type d -name valid | sort); do
+            suite=${dir#examples/}; suite=${suite%/valid}
+            node validate.mjs --schema "$suite" "$dir"/*.json
+          done
 
   rust-jsonschema:
     runs-on: ubuntu-latest
@@ -45,5 +53,9 @@ jobs:
           workspaces: rust
       - name: Unit tests (valid files pass, invalid files fail for the expected reason)
         run: cargo test --locked
-      - name: Validate all valid examples via CLI (must exit 0)
-        run: cargo run --locked -q -- ../examples/valid/*.json
+      - name: Validate the valid examples of every suite via CLI (must exit 0)
+        run: |
+          for dir in $(find ../examples -type d -name valid | sort); do
+            suite=${dir#../examples/}; suite=${suite%/valid}
+            cargo run --locked -q -- --schema "$suite" "$dir"/*.json
+          done

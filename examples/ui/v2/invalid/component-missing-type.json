@@ -1,0 +1,5 @@
+{
+  "children": [
+    { "name": "something", "visible": true, "text": "?" }
+  ]
+}

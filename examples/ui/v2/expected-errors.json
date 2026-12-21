@@ -1,0 +1,23 @@
+{
+  "$comment": "For every file in invalid/: errors that MUST be reported under schema/ui.schema-v2.json, as JSON Pointer to the failing value + failing keyword. Shared by the Python (jsonschema), Node (ajv) and Rust (jsonschema crate) test suites.",
+  "button-missing-caption.json":     [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0", "keyword": "required" }],
+  "button-with-label-property.json": [{ "instancePath": "/children/0", "keyword": "additionalProperties" }],
+  "children-not-array.json":         [{ "instancePath": "/children", "keyword": "type" }],
+  "component-empty-name.json":       [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0/name", "keyword": "minLength" }],
+  "component-missing-name.json":     [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0", "keyword": "required" }],
+  "component-missing-type.json":     [{ "instancePath": "/children/0", "keyword": "required" }],
+  "component-missing-visible.json":  [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0", "keyword": "required" }],
+  "component-unknown-type.json":     [{ "instancePath": "/children/0/type", "keyword": "enum" }],
+  "container-unknown-property.json": [{ "instancePath": "", "keyword": "additionalProperties" }],
+  "invalid-in-second-child.json":    [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/1", "keyword": "additionalProperties" }, { "instancePath": "/children/1", "keyword": "required" }],
+  "label-missing-name.json":         [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0", "keyword": "required" }],
+  "label-missing-text.json":         [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0", "keyword": "required" }],
+  "label-missing-visible.json":      [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0", "keyword": "required" }],
+  "label-text-wrong-type.json":      [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0/text", "keyword": "type" }],
+  "label-with-button-property.json": [{ "instancePath": "/children/0", "keyword": "additionalProperties" }],
+  "login-form.json":                 [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/1", "keyword": "additionalProperties" }, { "instancePath": "/children/2", "keyword": "additionalProperties" }, { "instancePath": "/children/3", "keyword": "additionalProperties" }, { "instancePath": "/children/4", "keyword": "additionalProperties" }, { "instancePath": "/children/5", "keyword": "additionalProperties" }],
+  "single-label.json":               [{ "instancePath": "/children/0", "keyword": "additionalProperties" }],
+  "textbox-maxlength-zero.json":     [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0/maxLength", "keyword": "minimum" }],
+  "textbox-minimal.json":            [{ "instancePath": "/children/0", "keyword": "additionalProperties" }],
+  "visible-not-boolean.json":        [{ "instancePath": "/children/0", "keyword": "additionalProperties" }, { "instancePath": "/children/0/visible", "keyword": "type" }]
+}

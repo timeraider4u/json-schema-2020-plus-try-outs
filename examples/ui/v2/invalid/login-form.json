@@ -1,0 +1,10 @@
+{
+  "children": [
+    { "type": "label",   "name": "lblUser",  "visible": true,  "text": "User name:" },
+    { "type": "textbox", "name": "txtUser",  "visible": true,  "maxLength": 32 },
+    { "type": "label",   "name": "lblPass",  "visible": true,  "text": "Password:" },
+    { "type": "textbox", "name": "txtPass",  "visible": true,  "value": "" },
+    { "type": "label",   "name": "lblError", "visible": false, "text": "" },
+    { "type": "button",  "name": "btnLogin", "visible": true,  "caption": "Log in", "enabled": false }
+  ]
+}

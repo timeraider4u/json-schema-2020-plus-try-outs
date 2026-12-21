@@ -1,0 +1,5 @@
+{
+  "children": [
+    { "type": "label", "name": "lblCount", "visible": true, "text": 42 }
+  ]
+}

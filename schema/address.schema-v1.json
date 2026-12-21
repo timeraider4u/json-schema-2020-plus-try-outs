@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/address.schema-v1.json",
+  "title": "Stack Overflow 22689900, v1: the question's schema",
+  "description": "The question as asked: shipping_address extends address via allOf. Valid, but shipping_address is not closed, so unknown properties slip through. https://stackoverflow.com/questions/22689900. Unlike the original, every subschema with 'properties'/'required' states \"type\": \"object\", as ajv's strict mode requires; this does not change what is valid.",
+  "type": "object",
+  "properties": {
+    "billing_address": {
+      "$ref": "#/$defs/address"
+    },
+    "shipping_address": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "residential",
+                "business"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "street_address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "street_address",
+        "city",
+        "state"
+      ]
+    }
+  }
+}

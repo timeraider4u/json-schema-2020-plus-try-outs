@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/ui.schema-v3.json",
+  "title": "UI container, v3: sub-components closed with unevaluatedProperties (recommended)",
+  "description": "A container holding an array of components. Demonstrates 'inheritance' (base component + specialised sub-components) with JSON Schema 2020-12. Sub-components are closed with unevaluatedProperties: false, which sees the properties evaluated by the referenced base, so inherited name/visible are allowed while unknown fields are rejected.",
+  "$ref": "#/$defs/container",
+
+  "$defs": {
+    "container": {
+      "type": "object",
+      "required": ["children"],
+      "properties": {
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/anyComponent" }
+        }
+      },
+      "$comment": "No inheritance here, so the classic additionalProperties is sufficient.",
+      "additionalProperties": false
+    },
+
+    "component": {
+      "$comment": "Abstract base 'class'. Deliberately OPEN (no unevaluatedProperties/additionalProperties) so that sub-components can add fields.",
+      "type": "object",
+      "required": ["type", "name", "visible"],
+      "properties": {
+        "type":    { "enum": ["button", "label", "textbox"] },
+        "name":    { "type": "string", "minLength": 1 },
+        "visible": { "type": "boolean" }
+      }
+    },
+
+    "label": {
+      "$comment": "Sub-component: inherits everything from 'component' via $ref, narrows 'type' and adds the mandatory 'text'.",
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "properties": {
+        "type": { "const": "label" },
+        "text": { "type": "string" }
+      },
+      "required": ["text"],
+      "unevaluatedProperties": false
+    },
+
+    "button": {
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "properties": {
+        "type":    { "const": "button" },
+        "caption": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean", "default": true }
+      },
+      "required": ["caption"],
+      "unevaluatedProperties": false
+    },
+
+    "textbox": {
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "properties": {
+        "type":      { "const": "textbox" },
+        "value":     { "type": "string" },
+        "maxLength": { "type": "integer", "minimum": 1 }
+      },
+      "unevaluatedProperties": false
+    },
+
+    "anyComponent": {
+      "$comment": "Polymorphic dispatch on the discriminator 'type'. The base is checked first (clear errors for missing/unknown type), then exactly the matching sub-schema is applied. if/then is used instead of oneOf because it yields precise error messages.",
+      "$ref": "#/$defs/component",
+      "type": "object",
+      "allOf": [
+        {
+          "if":   { "type": "object", "properties": { "type": { "const": "label" } }, "required": ["type"] },
+          "then": { "$ref": "#/$defs/label" }
+        },
+        {
+          "if":   { "type": "object", "properties": { "type": { "const": "button" } }, "required": ["type"] },
+          "then": { "$ref": "#/$defs/button" }
+        },
+        {
+          "if":   { "type": "object", "properties": { "type": { "const": "textbox" } }, "required": ["type"] },
+          "then": { "$ref": "#/$defs/textbox" }
+        }
+      ]
+    }
+  }
+}

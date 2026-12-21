@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/address.schema-v2.json",
+  "title": "Stack Overflow 22689900, v2: the asker's attempt: additionalProperties next to allOf",
+  "description": "The asker's attempt: additionalProperties: false next to allOf. It only sees sibling 'properties' (there are none), so EVERY property of shipping_address is rejected, even the question's valid instance. https://stackoverflow.com/questions/22689900. Unlike the original, every subschema with 'properties'/'required' states \"type\": \"object\", as ajv's strict mode requires; this does not change what is valid.",
+  "type": "object",
+  "properties": {
+    "billing_address": {
+      "$ref": "#/$defs/address"
+    },
+    "shipping_address": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "residential",
+                "business"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "street_address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "street_address",
+        "city",
+        "state"
+      ]
+    }
+  }
+}

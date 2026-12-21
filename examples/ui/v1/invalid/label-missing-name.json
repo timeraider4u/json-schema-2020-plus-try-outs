@@ -1,0 +1,5 @@
+{
+  "children": [
+    { "type": "label", "visible": true, "text": "Hi" }
+  ]
+}
