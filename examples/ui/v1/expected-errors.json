@@ -1,0 +1,18 @@
+{
+  "$comment": "For every file in invalid/: errors that MUST be reported under schema/ui.schema-v1.json, as JSON Pointer to the failing value + failing keyword. Shared by the Python (jsonschema), Node (ajv) and Rust (jsonschema crate) test suites.",
+  "button-missing-caption.json":     [{ "instancePath": "/children/0", "keyword": "required" }],
+  "children-not-array.json":         [{ "instancePath": "/children", "keyword": "type" }],
+  "component-empty-name.json":       [{ "instancePath": "/children/0/name", "keyword": "minLength" }],
+  "component-missing-name.json":     [{ "instancePath": "/children/0", "keyword": "required" }],
+  "component-missing-type.json":     [{ "instancePath": "/children/0", "keyword": "required" }],
+  "component-missing-visible.json":  [{ "instancePath": "/children/0", "keyword": "required" }],
+  "component-unknown-type.json":     [{ "instancePath": "/children/0/type", "keyword": "enum" }],
+  "container-unknown-property.json": [{ "instancePath": "", "keyword": "additionalProperties" }],
+  "invalid-in-second-child.json":    [{ "instancePath": "/children/1", "keyword": "required" }],
+  "label-missing-name.json":         [{ "instancePath": "/children/0", "keyword": "required" }],
+  "label-missing-text.json":         [{ "instancePath": "/children/0", "keyword": "required" }],
+  "label-missing-visible.json":      [{ "instancePath": "/children/0", "keyword": "required" }],
+  "label-text-wrong-type.json":      [{ "instancePath": "/children/0/text", "keyword": "type" }],
+  "textbox-maxlength-zero.json":     [{ "instancePath": "/children/0/maxLength", "keyword": "minimum" }],
+  "visible-not-boolean.json":        [{ "instancePath": "/children/0/visible", "keyword": "type" }]
+}

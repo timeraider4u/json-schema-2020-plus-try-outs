@@ -1,0 +1,5 @@
+{
+  "children": [
+    { "type": "checkbox", "name": "chkAgree", "visible": true }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/address.schema-v5.json",
+  "title": "Stack Overflow 22689900, v5: answer 24365393: close both addresses with stubs",
+  "description": "Answer 24365393: close billing_address and shipping_address separately, each with {} stubs and its own 'required' (the answer's missing commas fixed). Works in draft-04, but every inherited name is listed twice or more. https://stackoverflow.com/questions/22689900. Unlike the original, every subschema with 'properties'/'required' states \"type\": \"object\", as ajv's strict mode requires; this does not change what is valid.",
+  "type": "object",
+  "properties": {
+    "billing_address": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        }
+      ],
+      "properties": {
+        "street_address": {},
+        "city": {},
+        "state": {}
+      },
+      "required": [
+        "street_address",
+        "city",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "shipping_address": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "residential",
+                "business"
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "street_address": {},
+        "city": {},
+        "state": {},
+        "type": {}
+      },
+      "required": [
+        "street_address",
+        "city",
+        "state",
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "street_address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

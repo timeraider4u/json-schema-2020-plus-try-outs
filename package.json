@@ -2,10 +2,10 @@
   "name": "json-schema-2020-plus-try-outs",
   "private": true,
   "type": "module",
-  "description": "JSON Schema 2020-12 component inheritance demo, validated with ajv",
+  "description": "JSON Schema 2020-12 try-outs (component inheritance, allOf + unevaluatedProperties), validated with ajv",
   "scripts": {
     "test": "node --test tests/",
-    "demo": "node validate.mjs --demo"
+    "validate": "node validate.mjs"
   },
   "engines": {
     "node": ">=20"

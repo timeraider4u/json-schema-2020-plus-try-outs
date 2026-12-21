@@ -1,9 +1,42 @@
 # json-schema-2020-plus-try-outs
 JSON Schema 2020+ Try-outs
 
-## Component "inheritance" with JSON Schema 2020-12
+Each try-out is a **test suite**: a schema plus valid and invalid example files. Suites are grouped by domain below `examples/`, and each suite's path names its schema:
 
-`schema/ui.schema.json` describes a **container** whose `children` array holds **components**:
+| Suite | Schema | Examples |
+|---|---|---|
+| `ui/v1` … `ui/v3` | `schema/ui.schema-v1.json` … `-v3.json` | `examples/ui/v1/` … `v3/` |
+| `address/v1` … `address/v6` | `schema/address.schema-v1.json` … `-v6.json` | `examples/address/v1/` … `v6/` |
+
+A suite folder holds `valid/` (files that must pass), `invalid/` (files that must fail) and `expected-errors.json` (why each invalid file must fail: JSON Pointer + keyword).
+
+## Run it
+
+Every suite (schema, examples and expected errors) is checked by **three independent 2020-12 validators**:
+
+| | Python ([jsonschema](https://python-jsonschema.readthedocs.io/)) | Node.js ([ajv](https://ajv.js.org/), strict mode) | Rust ([jsonschema crate](https://crates.io/crates/jsonschema)) |
+|---|---|---|---|
+| Requirements | Python ≥ 3.9, `pip install -r requirements.txt` | Node.js ≥ 20, `npm ci` | Rust ≥ 1.85 (edition 2024), run from `rust/` |
+| Automated tests (all suites) | `python3 -m unittest -v` | `npm test` | `cargo test` |
+| Validate the examples of all suites | `python3 validate.py` | `npm run validate` | `cargo run` |
+| Validate your own file | `python3 validate.py --schema ui/v3 my-ui.json` | `node validate.mjs --schema ui/v3 my-ui.json` | `cargo run -- --schema ui/v3 my-ui.json` |
+
+`--schema` takes a suite id such as `ui/v3` or `address/v6`. The command-line validators exit with code 1 if any file is invalid. Without arguments that is expected, since every suite has invalid examples.
+
+There is no suite-specific test code. For **every suite**, the generic tests (`tests/test_suites.py`, `tests/suites.ajv.test.mjs`, `rust/tests/suites.rs`) check that:
+- the schema is a valid 2020-12 schema (metaschema check; ajv also compiles it in strict mode, Rust compiles it with the 2020-12 dialect),
+- every file in `valid/` passes,
+- every file in `invalid/` fails **for the expected reason**: JSON Pointer + keyword, as listed in the suite's `expected-errors.json`, which all three tools share.
+
+To add a case, drop a JSON file into a suite's `valid/` or `invalid/`. Invalid files also need an entry in that suite's `expected-errors.json`; a test enforces this. To add a suite, create `examples/<domain>/` (or `examples/<domain>/<variant>/`) with `valid/`, `invalid/` and `expected-errors.json`, plus `schema/<domain>.schema.json` (or `schema/<domain>.schema-<variant>.json`); all three tools pick it up automatically.
+
+The shared test helpers are in `tests/common.py`, `tests/ajv-common.mjs` and `rust/src/lib.rs` (crate `schema-check`).
+
+GitHub Actions (`.github/workflows/validate.yml`) runs all three tools, as separate jobs, on every push and pull request.
+
+## `ui/v1`–`v3`: component "inheritance" with JSON Schema 2020-12
+
+`schema/ui.schema-v3.json` (recommended) describes a **container** whose `children` array holds **components**:
 
 | "Class"       | Inherits from | Own rules                                                   |
 |---------------|---------------|-------------------------------------------------------------|
@@ -20,55 +53,41 @@ JSON Schema has no inheritance, only *composition*. Two 2019-09+ features make t
 
 1. **`$ref` with sibling keywords.** A sub-component `$ref`s the base and adds its own `properties`/`required` (like `extends`). Before 2019-09, keywords next to `$ref` were ignored.
 2. **`unevaluatedProperties: false`.** This closes the sub-component. Unlike `additionalProperties`, it *sees properties evaluated by the referenced base*, so `name`/`visible` are allowed while unknown fields (e.g. `caption` on a label) are rejected.
-   The test `WhyUnevaluatedPropertiesIsNeeded` shows that `additionalProperties: false` would reject a perfectly valid label.
+   The suite `ui/v2` shows that `additionalProperties: false` would reject a perfectly valid label.
 
 The base `component` stays **open** (no `unevaluatedProperties`), otherwise no subtype could add fields.
 
 **Dispatch (polymorphism):** `anyComponent` first checks the base, then uses `if`/`then` on the discriminator `type` to apply exactly one sub-schema. `oneOf` would also work. However, when nothing matches it reports "not valid under any of the given schemas", while `if`/`then` points at the precise problem (`'text' is a required property`).
 
-### Run it
+Two variants act as negative controls, showing that `unevaluatedProperties` is what makes this work. They differ from v3 only in how the three sub-components are closed, and all three suites share the same instance files:
 
-The same schema, examples and expected errors are checked by **three independent 2020-12 validators**:
+| Suite | Sub-components closed with | Result |
+|---|---|---|
+| `ui/v1` | nothing | fields of a sibling type slip through (`caption` on a label, `text` on a button) |
+| `ui/v2` | `additionalProperties: false` (the draft-07 way) | it only sees the sub-component's own `properties`, so the inherited `name`/`visible` are rejected: every component is invalid, only the empty container passes |
+| `ui/v3` | `unevaluatedProperties: false` | **recommended**: inherited fields allowed, unknown fields rejected |
 
-| | Python ([jsonschema](https://python-jsonschema.readthedocs.io/)) | Node.js ([ajv](https://ajv.js.org/), strict mode) | Rust ([jsonschema crate](https://crates.io/crates/jsonschema)) |
-|---|---|---|---|
-| Requirements | Python ≥ 3.9, `pip install -r requirements.txt` | Node.js ≥ 20, `npm ci` | Rust ≥ 1.85 (edition 2024), run from `rust/` |
-| Automated tests | `python3 -m unittest -v` | `npm test` | `cargo test` |
-| Validate all examples | `python3 validate.py --demo` | `npm run demo` | `cargo run -- --demo` |
-| Validate your own file | `python3 validate.py my-ui.json` | `node validate.mjs my-ui.json` | `cargo run -- my-ui.json` |
+The inheritance rules are pinned down by example files: base fields are inherited and mandatory (`label-missing-name`, `label-missing-visible`), sub-component fields do not leak between siblings (`label-with-button-property`, `button-with-label-property`), and a label that only satisfies the base is rejected (`label-missing-text`).
 
-The command-line validators exit with code 1 if any file is invalid.
-
-All three test suites (`tests/test_ui_schema.py`, `tests/ui-schema.ajv.test.mjs`, `rust/tests/ui_schema.rs`) check that:
-- the schema itself is a valid 2020-12 schema (metaschema check; ajv also compiles it in strict mode, Rust compiles it with the 2020-12 dialect),
-- every file in `examples/valid/` passes,
-- every file in `examples/invalid/` fails **for the expected reason**: JSON Pointer + keyword, as listed in `examples/expected-errors.json`, which all suites share,
-- inheritance rules hold (base fields inherited and mandatory, no fields leaking between sibling types),
-- removing `unevaluatedProperties` or replacing it with `additionalProperties` breaks things (negative controls).
-
-To add a case, drop a JSON file into `examples/valid/` or `examples/invalid/`. Invalid files also need an entry in `examples/expected-errors.json`; a test enforces this.
-
-GitHub Actions (`.github/workflows/validate.yml`) runs all three suites, as separate jobs, on every push and pull request.
-
-### Stack Overflow: `allOf` with `additionalProperties`
+## `address/v1`–`v6`: Stack Overflow, `allOf` with `additionalProperties`
 
 [Stack Overflow 22689900](https://stackoverflow.com/questions/22689900/json-schema-allof-with-additionalproperties) asks the same thing in its smallest form: `shipping_address` extends the `address` definition with a required `type` via `allOf`, and adding `additionalProperties: false` next to `allOf` then rejects **every** address, because `additionalProperties` only sees the `properties` next to it, not those inside `allOf`.
 
-`stackoverflow/22689900-allof-additionalproperties.json` holds the question's and the answers' schemas (translated to 2020-12, `definitions` → `$defs`) as a data-driven suite in the format of the official [JSON-Schema-Test-Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite): groups of schema + cases, plus the errors each invalid case must report. It covers:
+Each schema from the question and its answers is its own suite, translated to 2020-12 (`definitions` → `$defs`). All six share the same instance files (the question's instance, unknown properties, a missing `type`, and so on). What differs is which of them land in `valid/` and `invalid/`:
 
-| Schema variant | Result |
-|---|---|
-| The question's schema | valid, but unknown properties in `shipping_address` slip through |
-| The asker's attempt: `additionalProperties: false` next to `allOf` | even the question's valid instance is rejected |
-| `additionalProperties: false` inside the `address` definition | the extension can no longer add `type` |
-| Answers [23001194](https://stackoverflow.com/a/23001194) / [72727053](https://stackoverflow.com/a/72727053): `unevaluatedProperties: false` next to `allOf` (2019-09+) | works: properties evaluated inside `allOf` count |
-| Answers [22693428](https://stackoverflow.com/a/22693428) / [38719753](https://stackoverflow.com/a/38719753): move `type` up, repeat inherited names as `{}` stubs | works in draft-04, but every name is listed twice |
-| Answer [24365393](https://stackoverflow.com/a/24365393): close `billing_address` and `shipping_address` separately, each with stubs and its own `required` | works; the answer's missing commas are fixed |
+| Suite | Schema variant | Result |
+|---|---|---|
+| `address/v1` | The question's schema | valid, but unknown properties in `shipping_address` slip through |
+| `address/v2` | The asker's attempt: `additionalProperties: false` next to `allOf` | every `shipping_address` is rejected, even the question's valid instance |
+| `address/v3` | `additionalProperties: false` inside the `address` definition | `billing_address` is closed, but `shipping_address` can no longer add `type` |
+| `address/v4` | Answers [22693428](https://stackoverflow.com/a/22693428) / [38719753](https://stackoverflow.com/a/38719753): move `type` up, repeat inherited names as `{}` stubs | works in draft-04, but every name is listed twice |
+| `address/v5` | Answer [24365393](https://stackoverflow.com/a/24365393): close `billing_address` and `shipping_address` separately, each with stubs and its own `required` | works, and closes `billing_address` too; the answer's missing commas are fixed |
+| `address/v6` | Answers [23001194](https://stackoverflow.com/a/23001194) / [72727053](https://stackoverflow.com/a/72727053): `unevaluatedProperties: false` next to `allOf` (2019-09+) | **recommended**: properties evaluated inside `allOf` count, no name is repeated |
 
-All three tools run it: `tests/test_so_allof_additional_properties.py`, `tests/so-allof-additional-properties.ajv.test.mjs` (with `strictTypes` off, since the question's `allOf` branch has no `"type": "object"`), and `rust/tests/so_allof_additional_properties.rs`. The usual `python3 -m unittest -v` / `npm test` / `cargo test` commands include it.
+Unlike the original, every subschema that uses `properties`/`required` states `"type": "object"`, as ajv's strict mode requires (see below); this does not change what is valid. The address suites need no test code of their own: the generic tests run them.
 
-### Notes / limits
+## Notes / limits
 
 - ajv's strict mode (`strictTypes`) demands an explicit `"type": "object"` wherever `required`/`properties` are used, even if the type already comes in via `$ref` or the schema is an `if` condition. The schema therefore states it explicitly; this does not change what is valid.
 - The validators report slightly different *extra* errors (ajv adds a summary `if` error; Python jsonschema and the Rust crate additionally report properties of a failed base as unevaluated). The expectations only list the root-cause errors, which all of them report identically.
-- Adding a new component type means touching the schema in three places: its `$def`, the `type` enum in the base, and a dispatch branch in `anyComponent`.
+- Adding a new `ui` component type means touching the schema in three places: its `$def`, the `type` enum in the base, and a dispatch branch in `anyComponent`.

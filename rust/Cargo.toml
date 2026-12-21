@@ -1,8 +1,8 @@
 [package]
-name = "ui-schema-check"
+name = "schema-check"
 version = "0.1.0"
 edition = "2024"
-description = "JSON Schema 2020-12 component inheritance demo, validated with the Rust jsonschema crate"
+description = "JSON Schema 2020-12 try-outs (component inheritance, allOf + unevaluatedProperties), validated with the Rust jsonschema crate"
 license = "MIT"
 publish = false
 

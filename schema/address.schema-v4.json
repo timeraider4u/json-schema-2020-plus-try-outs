@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/address.schema-v4.json",
+  "title": "Stack Overflow 22689900, v4: answers 22693428 / 38719753: stubs",
+  "description": "Answer 38719753 (simplified form of answer 22693428): move 'type' up next to additionalProperties and repeat the inherited names as {} stubs. Works in draft-04, but every inherited name is listed twice; billing_address stays open. https://stackoverflow.com/questions/22689900. Unlike the original, every subschema with 'properties'/'required' states \"type\": \"object\", as ajv's strict mode requires; this does not change what is valid.",
+  "type": "object",
+  "properties": {
+    "billing_address": {
+      "$ref": "#/$defs/address"
+    },
+    "shipping_address": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/address"
+        }
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "residential",
+            "business"
+          ]
+        },
+        "street_address": {},
+        "city": {},
+        "state": {}
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "object",
+      "properties": {
+        "street_address": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "street_address",
+        "city",
+        "state"
+      ]
+    }
+  }
+}
