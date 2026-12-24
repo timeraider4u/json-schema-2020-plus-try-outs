@@ -1,5 +1,5 @@
 # json-schema-2020-plus-try-outs
-JSON Schema 2020+ Try-outs
+Test suites for JSON Schema 2020-12 patterns (inheritance via `unevaluatedProperties`, `allOf`/`additionalProperties`), checked by ajv, python-jsonschema and Rust jsonschema.
 
 Each try-out is a **test suite**: a schema plus valid and invalid example files. Suites are grouped by domain below `examples/`, and each suite's path names its schema:
 
